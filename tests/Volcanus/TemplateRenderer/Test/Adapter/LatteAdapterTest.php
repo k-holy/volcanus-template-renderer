@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -132,6 +132,51 @@ TEMPLATE
         $adapter = new LatteAdapter();
         $adapter->setConfig('strictTypes', true);
         $this->assertTrue($adapter->getConfig('strictTypes'));
+    }
+
+
+    public function testFetchAfterBaseDirChanged()
+    {
+        $dirA = $this->baseDir . DIRECTORY_SEPARATOR . 'a';
+        $dirB = $this->baseDir . DIRECTORY_SEPARATOR . 'b';
+        @mkdir($dirA);
+        @mkdir($dirB);
+        file_put_contents($dirA . DIRECTORY_SEPARATOR . 'test.latte', 'A:{$value}');
+        file_put_contents($dirB . DIRECTORY_SEPARATOR . 'test.latte', 'B:{$value}');
+
+        $adapter = new LatteAdapter(null, [
+            'baseDir' => $dirA,
+            'tempDirectory' => $this->tempDirectory,
+        ]);
+        $this->assertEquals('A:1', $adapter->fetch('test.latte', ['value' => 1]));
+
+        $adapter->setConfig('baseDir', $dirB);
+        $this->assertEquals('B:1', $adapter->fetch('test.latte', ['value' => 1]));
+
+        unlink($dirA . DIRECTORY_SEPARATOR . 'test.latte');
+        unlink($dirB . DIRECTORY_SEPARATOR . 'test.latte');
+        rmdir($dirA);
+        rmdir($dirB);
+    }
+
+    public function testFetchRaiseExceptionWhenTemplateIsOutsideOfBaseDir()
+    {
+        $this->expectException(\Latte\RuntimeException::class);
+        $adapter = new LatteAdapter(null, [
+            'baseDir' => $this->baseDir,
+            'tempDirectory' => $this->tempDirectory,
+        ]);
+        $adapter->fetch('..' . DIRECTORY_SEPARATOR . 'RendererTest.php');
+    }
+
+    public function testConfigureAutoRefreshAndStrictTypesAcceptNull()
+    {
+        $adapter = new LatteAdapter(null, [
+            'autoRefresh' => null,
+            'strictTypes' => null,
+        ]);
+        $this->assertNull($adapter->getConfig('autoRefresh'));
+        $this->assertNull($adapter->getConfig('strictTypes'));
     }
 
 }

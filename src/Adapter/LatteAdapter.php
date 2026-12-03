@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -110,6 +110,8 @@ class LatteAdapter implements AdapterInterface
         switch ($name) {
             case 'baseDir':
                 $this->config[$name] = $value;
+                // 生成済みのローダーは古い baseDir を保持しているため、次回の fetch() で作り直す
+                $this->fileLoader = null;
                 break;
             case 'tempDirectory':
                 $this->config[$name] = $value;
@@ -117,11 +119,11 @@ class LatteAdapter implements AdapterInterface
                 break;
             case 'autoRefresh':
                 $this->config[$name] = $value;
-                $this->latte->setAutoRefresh($value);
+                $this->latte->setAutoRefresh((bool)$value);
                 break;
             case 'strictTypes':
                 $this->config[$name] = $value;
-                $this->latte->setFeature(Feature::StrictTypes, $value);
+                $this->latte->setFeature(Feature::StrictTypes, (bool)$value);
                 break;
             default:
                 throw new \InvalidArgumentException(

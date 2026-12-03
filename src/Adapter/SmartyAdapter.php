@@ -1,6 +1,6 @@
 <?php
 /**
- * Volcanus libraries for PHP 8.1~
+ * Volcanus libraries for PHP 8.3~
  *
  * @copyright k-holy <k.holy74@gmail.com>
  * @license The MIT License (MIT)
@@ -166,7 +166,9 @@ class SmartyAdapter implements AdapterInterface
      */
     public function fetch(string $view, array $data = []): string
     {
-        if (!preg_match('/\A[a-z_]+:/i', $view)) {
+        // リソース名 (file: や extends: など) が指定されていない場合のみレイアウトを適用する
+        // 1文字のもの (C: など) は Windows のドライブ文字なのでリソース名とみなさない
+        if (!preg_match('/\A[a-z_]{2,}:/i', $view)) {
             $defaultLayout = $this->getConfig('defaultLayout');
             if (isset($defaultLayout)) {
                 $view = sprintf('extends:%s|%s', $defaultLayout, $view);
